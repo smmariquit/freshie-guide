@@ -6,6 +6,7 @@ const FONTS = {
   '1cJya3Zb2ck9vkxIKc1LQjJomQS_LFtBOABlzHrb7Z5s': 'family=Work+Sans:ital,wght@0,400;0,600;0,700;1,400',
   '1H6wD2lv-TLf5FDO4KJR56UvstU00o-Mu9n3KW_CO1So':
     'family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@400;600;700&family=Merriweather:wght@400;700&family=Roboto+Mono',
+  '16Y0_pRh5HnsdoJLpXCZ1QUEr9EJmnf65DhUuby1UtMA': 'family=Montserrat:wght@400;600;700&family=Merriweather:wght@400;700',
 };
 
 // drawn charts, keyed by the image's alt text in the doc

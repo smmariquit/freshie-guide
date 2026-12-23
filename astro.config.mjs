@@ -6,5 +6,5 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://guide.stimmie.dev',
   prefetch: true,
-  integrations: [sitemap({ filter: (page) => !/\/(freshie|hackathons|resume)\/guide\/$/.test(page) })],
+  integrations: [sitemap({ filter: (page) => !/\/(freshie|hackathons|resume|org)\/guide\/$/.test(page) })],
 });
