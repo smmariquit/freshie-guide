@@ -392,6 +392,42 @@ a {
   display: none;
 }
 
+/* The doc's text, put here by functions/_middleware.js in place of the frame */
+
+.gdoc {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 0 14px;
+  font: 400 1rem/normal Arial, sans-serif;
+  color: #000;
+  overflow-wrap: break-word;
+}
+
+/* browser defaults back, as the doc expects them */
+.gdoc :where(*) {
+  margin: revert;
+  padding: revert;
+  box-sizing: content-box;
+}
+
+.gdoc a {
+  color: revert;
+  text-underline-offset: 2px;
+}
+
+.gdoc .doc-content {
+  margin: 0 auto;
+  padding: 16px 0 24px !important;
+}
+
+/* the desktop embed drew the doc a little larger */
+@media (min-width: 641px) {
+  .gdoc .doc-content {
+    zoom: 1.1;
+  }
+}
+
 /* On phones the doc's own tab chip (top-left inside the iframe) sits on the first line.
    For tabs that open with a title, crop the chip out and show that title here instead.
    The doc scales its content with width, so this crop is only valid at phone widths. */

@@ -49,8 +49,7 @@ const ogImage = new URL(image, Astro.site);
 		<meta name="twitter:image" content={ogImage} />
 
 		{app && <link rel="preconnect" href="https://docs.google.com" />}
-		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9785940474424207"
-		     crossorigin="anonymous" is:inline></script>
+		<meta name="google-adsense-account" content="ca-pub-9785940474424207" />
 	</head>
 	<body class={app ? 'app-shell' : undefined}>
 		<a class="skip-link" href="#main">Skip to content</a>

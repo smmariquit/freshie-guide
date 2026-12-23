@@ -14,13 +14,17 @@ const CHARTS = {
   'Where I sent my 49 applications and what happened to them': '/charts/sankey.svg',
 };
 
-const CSS = `
-.app-container{margin-top:0!important}
-.doc{padding:0 14px!important}
-.doc-content{padding:16px 0 24px!important;overflow-wrap:break-word}
+// also used by _middleware.js, which puts the doc inside the site's own page
+export const SHARED_CSS = `
 table{max-width:100%}
 span:has(>img[src^="/charts/"]){aspect-ratio:auto!important;max-width:none!important}
 img[src^="/charts/"]{display:block;width:100%!important;margin:0!important}
+`;
+
+const CSS = `${SHARED_CSS}
+.app-container{margin-top:0!important}
+.doc{padding:0 14px!important}
+.doc-content{padding:16px 0 24px!important;overflow-wrap:break-word}
 a{text-decoration:underline!important;text-underline-offset:2px}
 `;
 
@@ -58,13 +62,36 @@ export async function onRequestGet({ request, waitUntil }) {
     return new Response('Not found', { status: 404 });
   }
 
-  const source = `https://docs.google.com/document/d/${doc}/mobilebasic${tab ? `?tab=${tab}` : ''}`;
+  const page = await docPage(doc, tab, waitUntil);
+  // no copy yet, or Google changed the page: show its own phone view
+  if (!page) return Response.redirect(mobileUrl(doc, tab), 302);
+
+  return new Response(page.body, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+      'x-robots-tag': 'noindex',
+      // this is Google's markup on our origin, so nothing in it may run
+      'content-security-policy':
+        "default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline' https:; font-src https: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+    },
+  });
+}
+
+const mobileUrl = (doc, tab) => `https://docs.google.com/document/d/${doc}/mobilebasic${tab ? `?tab=${tab}` : ''}`;
+
+export async function docPage(doc, tab, waitUntil) {
+  if (!Object.hasOwn(FONTS, doc)) return null;
+  const source = mobileUrl(doc, tab);
   const kept = new Request(`https://guide.stimmie.dev/m-kept?doc=${doc}&tab=${tab ?? ''}`);
   let html = '';
   for (let tries = 0; tries < 2 && !html; tries++) {
     try {
       // the second try skips the edge cache, which may hold a bad page
-      const res = await fetch(source, tries ? {} : { cf: { cacheTtl: 300, cacheEverything: true } });
+      const res = await fetch(source, {
+        signal: AbortSignal.timeout(5000),
+        ...(tries ? {} : { cf: { cacheTtl: 300, cacheEverything: true } }),
+      });
       const text = res.ok ? await res.text() : '';
       if (text.includes('<div class="doc-content"')) html = text;
     } catch {}
@@ -75,12 +102,17 @@ export async function onRequestGet({ request, waitUntil }) {
     // Google blocked the fetch: show the last good copy
     html = (await (await caches.default.match(kept))?.text()) ?? '';
   }
-  // no copy yet, or Google changed the page: show its own phone view
-  if (!html) return Response.redirect(source, 302);
+  if (!html) return null;
 
   let frameWidth = 0;
-  const page = new HTMLRewriter()
-    .on('script', { element: (el) => el.remove() })
+  return new HTMLRewriter()
+    .on('script, iframe, object, embed, form, base', { element: (el) => el.remove() })
+    // the site page has no CSP to block inline handlers
+    .on('*', {
+      element(el) {
+        for (const [name] of [...el.attributes]) if (name.startsWith('on')) el.removeAttribute(name);
+      },
+    })
     .on('a[href]', {
       element(el) {
         let href = el.getAttribute('href').replaceAll('&amp;', '&');
@@ -162,15 +194,4 @@ export async function onRequestGet({ request, waitUntil }) {
       },
     })
     .transform(new Response(html));
-
-  return new Response(page.body, {
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=300',
-      'x-robots-tag': 'noindex',
-      // this is Google's markup on our origin, so nothing in it may run
-      'content-security-policy':
-        "default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline' https:; font-src https: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
-    },
-  });
 }
