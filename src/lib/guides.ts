@@ -145,6 +145,25 @@ export const GUIDES: Guide[] = [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/stimmie/" },
     ],
   },
+  {
+    slug: "org",
+    label: "Org Guide",
+    kind: "doc",
+    docId: "16Y0_pRh5HnsdoJLpXCZ1QUEr9EJmnf65DhUuby1UtMA",
+    icon: "🌱",
+    description:
+      "A guide to starting a student org or community, from my first year with UX Los Baños. It covers finding founders, registration, running the org, recruiting, events and money.",
+    tabs: [
+      { slug: "start", label: "Start here", googleTabId: "t.0" },
+      { slug: "before", label: "Before you start", googleTabId: "t.8bq7esxtdbpq", titled: true },
+      { slug: "founders", label: "Finding your founders", googleTabId: "t.1lpx4u8wx98z", titled: true },
+      { slug: "registration", label: "Constitution and registration", googleTabId: "t.dhdydvncysu6", titled: true },
+      { slug: "running", label: "Running the org", googleTabId: "t.8i9vghtgd6ak", titled: true },
+      { slug: "recruiting", label: "Recruiting members", googleTabId: "t.v6fe6tz0009d", titled: true },
+      { slug: "events", label: "Events and money", googleTabId: "t.vtvnh7a2p3jb", titled: true },
+      { slug: "faq", label: "FAQ and resources", googleTabId: "t.wd4m20g3mutv", titled: true },
+    ],
+  },
 ];
 
 export function getPreviewUrl(guide: Guide, tab: GuideTab): string {
