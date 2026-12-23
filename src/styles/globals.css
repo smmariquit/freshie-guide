@@ -215,6 +215,38 @@ a {
   color: var(--ink-soft);
 }
 
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: #fff;
+  background: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  flex: none;
+}
+
+.promo:hover {
+  background: var(--maroon-deep);
+}
+
+.promo code {
+  font-family: var(--font-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .promo code {
+    display: none;
+  }
+}
+
 /* Previous and next tab */
 
 .pager {
