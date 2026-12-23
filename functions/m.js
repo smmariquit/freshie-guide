@@ -49,7 +49,7 @@ async function image(id) {
   });
 }
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, waitUntil }) {
   const params = new URL(request.url).searchParams;
   if (params.has('img')) return image(params.get('img'));
   const doc = params.get('doc') ?? '';
@@ -59,15 +59,24 @@ export async function onRequestGet({ request }) {
   }
 
   const source = `https://docs.google.com/document/d/${doc}/mobilebasic${tab ? `?tab=${tab}` : ''}`;
+  const kept = new Request(`https://guide.stimmie.dev/m-kept?doc=${doc}&tab=${tab ?? ''}`);
   let html = '';
   for (let tries = 0; tries < 2 && !html; tries++) {
     try {
-      const res = await fetch(source, { cf: { cacheTtl: 300, cacheEverything: true } });
-      if (res.ok) html = await res.text();
+      // the second try skips the edge cache, which may hold a bad page
+      const res = await fetch(source, tries ? {} : { cf: { cacheTtl: 300, cacheEverything: true } });
+      const text = res.ok ? await res.text() : '';
+      if (text.includes('<div class="doc-content"')) html = text;
     } catch {}
   }
-  // Google changed the page or blocked the fetch: show its own phone view
-  if (!html.includes('<div class="doc-content"')) return Response.redirect(source, 302);
+  if (html) {
+    waitUntil(caches.default.put(kept, new Response(html, { headers: { 'cache-control': 'max-age=2592000' } })));
+  } else {
+    // Google blocked the fetch: show the last good copy
+    html = (await (await caches.default.match(kept))?.text()) ?? '';
+  }
+  // no copy yet, or Google changed the page: show its own phone view
+  if (!html) return Response.redirect(source, 302);
 
   let frameWidth = 0;
   const page = new HTMLRewriter()
@@ -124,6 +133,17 @@ export async function onRequestGet({ request }) {
         if (chart) return el.setAttribute('src', chart);
         const id = el.getAttribute('src').match(/^https:\/\/docs\.google\.com\/docs-images-rt\/([\w-]+)(?:=s\d+)?$/);
         if (id) el.setAttribute('src', `/m?img=${id[1]}`);
+      },
+    })
+    // a font that fails to load must not fall back to Times
+    .on('[style*="font-family"]', {
+      element(el) {
+        const style = el.getAttribute('style').replace(/font-family:((?:&quot;|[^;])+)/g, (all, font) => {
+          if (/serif|monospace/.test(font)) return all;
+          const spare = /Mono/.test(font) ? 'monospace' : /Merriweather/.test(font) ? 'Georgia,serif' : 'system-ui,sans-serif';
+          return `${all},${spare}`;
+        });
+        el.setAttribute('style', style);
       },
     })
     .on('li[style]', {
