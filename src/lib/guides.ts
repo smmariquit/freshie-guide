@@ -153,8 +153,12 @@ export function getPreviewUrl(guide: Guide, tab: GuideTab): string {
 }
 
 export function getMobileUrl(guide: Guide, tab: GuideTab): string {
-  const base = `https://docs.google.com/document/d/${guide.docId}/mobilebasic`;
-  return tab.googleTabId ? `${base}?tab=${tab.googleTabId}` : base;
+  const query = tab.googleTabId ? `tab=${tab.googleTabId}` : '';
+  // astro dev doesn't run functions/m.js
+  if (import.meta.env.DEV) {
+    return `https://docs.google.com/document/d/${guide.docId}/mobilebasic${query && `?${query}`}`;
+  }
+  return `/m?doc=${guide.docId}${query && `&${query}`}`;
 }
 
 export function getViewUrl(guide: Guide, tab: GuideTab): string {

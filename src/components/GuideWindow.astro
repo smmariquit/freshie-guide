@@ -15,6 +15,9 @@ const topTabs = guide.tabs.filter((t) => !t.parent);
 const subTabs = guide.tabs.filter((t) => t.parent === topSlug);
 const related = getHeaderLinks(guide, tab);
 const showTabs = guide.tabs.length > 1;
+const tabIndex = guide.tabs.findIndex((t) => t.slug === tab.slug);
+const prevTab = guide.tabs[tabIndex - 1];
+const nextTab = guide.tabs[tabIndex + 1];
 ---
 
 <main id="main" class="shell">
@@ -118,6 +121,22 @@ const showTabs = guide.tabs.length > 1;
       </p>
     </div>
 
+    {(prevTab || nextTab) && (
+      <nav class="pager" aria-label="Previous and next tab">
+        {prevTab && (
+          <a class="pager-prev" href={getTabHref(guide, prevTab)}>
+            <Icon name="left" />
+            <span>{prevTab.label}</span>
+          </a>
+        )}
+        {nextTab && (
+          <a class="pager-next" href={getTabHref(guide, nextTab)}>
+            <span>Next up is {nextTab.label}</span>
+            <Icon name="right" />
+          </a>
+        )}
+      </nav>
+    )}
     <footer class="win-status">
       <VisitorCount guideSlug={guide.slug} guideLabel={guide.label} icon={guide.icon} />
       <span class="win-status-note">Reads live from Google Docs</span>

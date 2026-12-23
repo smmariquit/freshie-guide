@@ -215,6 +215,55 @@ a {
   color: var(--ink-soft);
 }
 
+/* Previous and next tab */
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--wash);
+  border-top: var(--border);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  text-decoration: none;
+  color: var(--ink);
+  border: var(--border);
+  background: var(--window);
+  transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.pager a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pager svg {
+  flex: none;
+}
+
+.pager-next {
+  margin-left: auto;
+  color: #fff !important;
+  background: var(--maroon) !important;
+}
+
+.pager a:hover {
+  color: #fff;
+  background: var(--maroon-deep) !important;
+}
+
 /* Section tabs */
 
 .tabs {
@@ -608,6 +657,15 @@ a {
 
   .win-status-note {
     display: none;
+  }
+
+  .pager-prev span {
+    display: none;
+  }
+
+  .pager-next {
+    flex: 1;
+    justify-content: space-between;
   }
 
   .hub-body {
